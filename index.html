@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZAHID AI</title>
+<style>
+body{margin:0;background:#0f0a1e;color:white;font-family:Arial;text-align:center}
+.top{padding:15px;background:#1a1033;font-weight:bold;font-size:22px}
+.top span{color:#a855f7}
+.card{background:#1e1440;margin:15px;padding:20px;border-radius:20px;border:1px solid #a855f7}
+.big{font-size:70px}
+button{background:#a855f7;color:white;border:none;padding:15px 25px;border-radius:12px;font-size:18px;margin:5px;width:90%}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#1a1033;display:flex;justify-content:space-around;padding:12px}
+</style>
+</head>
+<body>
+<div class="top"><span>ZAHID AI</span> • Account Connected ✅</div>
+<div class="card">
+<div>📊 EUR/USD OTC • 5S</div>
+<h2>SIGNAL READY</h2>
+<div class="big" id="arrow">⬇️</div>
+<h1 id="txt">LOWER</h1>
+<div id="clock">00:00</div>
+<button onclick="newSignal()">🔄 New Signal</button>
+<button onclick="changeAsset()">Change Asset</button>
+</div>
+<div class="card"><b>Balance: $1250</b><br><br><button>Deposit</button><button>Withdraw</button></div>
+<div class="card"><b>Help:</b><br>1. Signal وګوره<br>2. Quotex کې هماغه Asset خلاص کړه<br>3. 5S Trade واخله</div>
+<div style="height:70px"></div>
+<div class="nav"><span>📶 Signal</span><span>👤 Account</span><span>❓ Help</span></div>
+<script>
+let assets=["EUR/USD OTC","GBP/USD OTC","USD/JPY OTC","AUD/USD OTC"];
+let i=0;
+function newSignal(){let r=Math.random()>0.5;document.getElementById('arrow').innerText=r?"⬆️":"⬇️";document.getElementById('txt').innerText=r?"HIGHER":"LOWER";}
+function changeAsset(){i=(i+1)%assets.length;document.querySelector('.card div').innerText="📊 "+assets[i]+" • 5S";}
+setInterval(()=>{document.getElementById('clock').innerText=new Date().toLocaleTimeString()},1000);
+</script>
+</body>
+</html>
