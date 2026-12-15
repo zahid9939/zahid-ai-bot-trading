@@ -1,40 +1,71 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZAHID AI</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZAHID AI - Bot</title>
 <style>
-body{margin:0;background:#0f0a1e;color:white;font-family:Arial;text-align:center}
-.top{padding:15px;background:#1a1033;font-weight:bold;font-size:22px}
-.top span{color:#a855f7}
-.card{background:#1e1440;margin:15px;padding:20px;border-radius:20px;border:1px solid #a855f7}
-.big{font-size:70px}
-button{background:#a855f7;color:white;border:none;padding:15px 25px;border-radius:12px;font-size:18px;margin:5px;width:90%}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#1a1033;display:flex;justify-content:space-around;padding:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a12;color:#fff;font-family:Arial;text-align:center;padding:15px}
+.top{background:#11111f;border-radius:15px;padding:12px;display:flex;justify-content:space-between}
+.logo{color:#00ff88;font-weight:bold;font-size:20px}
+.live{color:#00ff88;font-size:12px}
+.chartBox{background:#12121f;border-radius:15px;padding:10px;margin:12px 0;height:220px;position:relative;overflow:hidden}
+canvas{width:100%;height:100%}
+.genBox{background:#0d1b2a;border:1px solid #00ff88;border-radius:15px;padding:20px;margin:12px 0}
+.circle{width:100px;height:100px;border:4px solid #1e3a5f;border-top:4px solid #00ff88;border-radius:50%;margin:10px auto;display:flex;align-items:center;justify-content:center;font-size:28px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.row{display:flex;justify-content:space-between;background:#1a1a2e;padding:12px;border-radius:10px;margin:6px 0;font-size:14px}
+.check{color:#00ff88}
+button{width:100%;padding:15px;border:none;border-radius:12px;font-size:18px;font-weight:bold;margin:8px 0;cursor:pointer}
+.buy{background:#00c853;color:#fff}
+.sell{background:#ff1744;color:#fff}
+.vip{background:#f5c518;color:#000}
+.signalBox{background:#151528;border:2px solid #00ff88;border-radius:15px;padding:15px;display:none}
+.big{font-size:32px;margin:10px 0}
 </style>
 </head>
 <body>
-<div class="top"><span>ZAHID AI</span> • Account Connected ✅</div>
-<div class="card">
-<div>📊 EUR/USD OTC • 5S</div>
-<h2>SIGNAL READY</h2>
-<div class="big" id="arrow">⬇️</div>
-<h1 id="txt">LOWER</h1>
-<div id="clock">00:00</div>
-<button onclick="newSignal()">🔄 New Signal</button>
-<button onclick="changeAsset()">Change Asset</button>
+<div class="top"><span class="logo">ZAHID AI 🤖</span><span class="live">● PRO MAX ONLINE</span></div>
+<p style="color:#aaa;margin:10px">De Bot Live Power Check 🔥💪</p>
+
+<div class="chartBox"><canvas id="c"></canvas></div>
+
+<div class="genBox" id="gen">
+<h3>GENERATING SIGNALS</h3>
+<div class="circle">🤖</div>
+<h2 id="timer">00:05</h2>
+<p>ANALYZING MARKET - Please wait...</p>
+<div class="row"><span>Scanning Market Data</span><span class="check">✔</span></div>
+<div class="row"><span>Analyzing Price Action</span><span class="check">✔</span></div>
+<div class="row"><span>Checking Market Trends</span><span class="check">✔</span></div>
 </div>
-<div class="card"><b>Balance: $1250</b><br><br><button>Deposit</button><button>Withdraw</button></div>
-<div class="card"><b>Help:</b><br>1. Signal وګوره<br>2. Quotex کې هماغه Asset خلاص کړه<br>3. 5S Trade واخله</div>
-<div style="height:70px"></div>
-<div class="nav"><span>📶 Signal</span><span>👤 Account</span><span>❓ Help</span></div>
+
+<div class="signalBox" id="sig">
+<h3 style="color:#00ff88">✅ SIGNAL READY!</h3>
+<div class="big" id="sigText">BUY ▲</div>
+<p>Pair: <b>EUR/USD</b> | Time: <b>1 Min</b></p>
+<p>Entry: <b id="entry">1.0845</b></p>
+<p>Confidence: <b style="color:#00ff88">94%</b></p>
+<button class="buy" onclick="alert('Signal Copied! Go to Quotex')">COPY SIGNAL ✅</button>
+<button class="sell" onclick="newSignal()">NEXT SIGNAL ➜</button>
+</div>
+
+<button class="vip">⭐ JOIN VIP - $49 / Month</button>
+<p style="color:#666;font-size:12px;margin:10px">© 2026 ZAHID AI - AFGTRADER</p>
+
 <script>
-let assets=["EUR/USD OTC","GBP/USD OTC","USD/JPY OTC","AUD/USD OTC"];
-let i=0;
-function newSignal(){let r=Math.random()>0.5;document.getElementById('arrow').innerText=r?"⬆️":"⬇️";document.getElementById('txt').innerText=r?"HIGHER":"LOWER";}
-function changeAsset(){i=(i+1)%assets.length;document.querySelector('.card div').innerText="📊 "+assets[i]+" • 5S";}
-setInterval(()=>{document.getElementById('clock').innerText=new Date().toLocaleTimeString()},1000);
+let cv=document.getElementById('c');let ctx=cv.getContext('2d');cv.width=cv.offsetWidth;cv.height=cv.offsetHeight;
+let price=100;let data=[];
+for(let i=0;i<40;i++){price+=Math.random()*6-3;data.push(price)}
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);ctx.strokeStyle='#00ff88';ctx.lineWidth=2;ctx.beginPath();
+for(let i=0;i<data.length;i++){let x=i*(cv.width/40);let y=cv.height-(data[i]-80)*3;if(i==0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();
+price+=Math.random()*6-3;data.push(price);if(data.length>40)data.shift();}
+setInterval(draw,500);
+let t=5;
+let iv=setInterval(()=>{t--;document.getElementById('timer').innerText='00:0'+t;if(t<=0){clearInterval(iv);showSignal()}},1000);
+function showSignal(){document.getElementById('gen').style.display='none';document.getElementById('sig').style.display='block';}
+function newSignal(){let b=Math.random()>0.5;document.getElementById('sigText').innerText=b?'BUY ▲':'SELL ▼';document.getElementById('sigText').style.color=b?'#00ff88':'#ff4444';document.getElementById('entry').innerText=(1.08+Math.random()*0.01).toFixed(4);document.getElementById('gen').style.display='block';document.getElementById('sig').style.display='none';t=5;iv=setInterval(()=>{t--;document.getElementById('timer').innerText='00:0'+t;if(t<=0){clearInterval(iv);showSignal()}},1000);}
 </script>
 </body>
 </html>
