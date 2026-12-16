@@ -1,55 +1,47 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Titan Scan</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZAHID AI PRO TRADING</title>
 <style>
-body{margin:0;background:#000;color:#fff;font-family:sans-serif}
-.top{background:#ccff00;color:#000;padding:10px;text-align:center;font-weight:bold;font-size:20px}
-select,button{width:90%;margin:8px 5%;padding:12px;border-radius:10px;font-size:16px}
-button{background:#ccff00;font-weight:bold;border:none}
-#cam{position:relative;width:100%;height:320px;overflow:hidden}
-video{width:100%;height:100%;object-fit:cover}
-#frame{position:absolute;left:10%;top:20px;right:10%;bottom:20px;border:3px solid #ccff00}
-#laser{position:absolute;left:0;width:100%;height:3px;background:red;box-shadow:0 0 12px red;animation:sc 2s infinite}
-@keyframes sc{0%{top:0}50%{top:100%}100%{top:0}}
-#res{padding:15px;text-align:center;background:#111;border-radius:15px;margin:10px}
-#big{font-size:42px;font-weight:900}
-.circle{width:110px;height:110px;border-radius:50%;border:5px solid #ccff00;margin:10px auto;display:flex;align-items:center;justify-content:center;font-size:45px}
-</style></head>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#070b14;color:#fff;font-family:Arial,sans-serif;padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:14px;border-radius:14px}
+.top b{color:#00ff88;font-size:22px}
+.bal{font-size:13px;color:#aaa}.bal span{color:#fff;font-size:18px;font-weight:bold}
+.tabs{display:flex;gap:8px;margin:12px 0;overflow-x:auto}
+.tabs button{background:#1e293b;color:#fff;border:none;padding:10px 16px;border-radius:20px;white-space:nowrap}
+.tabs button.active{background:#00ff88;color:#000;font-weight:bold}
+.card{background:#0f172a;border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid #1e293b}
+.pair{font-size:28px;font-weight:bold}
+.price{font-size:36px;color:#00ff88;margin:6px 0}
+.change{color:#00ff88}
+canvas{width:100%;height:180px;background:#020617;border-radius:12px}
+.signal-box{text-align:center;padding:18px;border-radius:14px;margin:12px 0;font-size:22px;font-weight:bold}
+.buy-bg{background:#052e16;border:2px solid #00ff88;color:#00ff88}
+.sell-bg{background:#450a0a;border:2px solid #ff4444;color:#ff4444}
+.row{display:flex;gap:10px}
+.row button{flex:1;padding:16px;border:none;border-radius:12px;font-size:18px;font-weight:bold}
+.btn-buy{background:#00ff88;color:#000}
+.btn-sell{background:#ff4444;color:#fff}
+input,select{width:100%;padding:13px;border-radius:10px;border:none;background:#1e293b;color:#fff;margin:6px 0;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+.grid div{background:#1e293b;padding:12px;border-radius:12px}
+.grid small{color:#aaa}.grid b{display:block;margin-top:4px}
+.hist{font-size:14px;line-height:26px}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;background:#00ff88;color:#000;font-weight:bold}
+</style>
+</head>
 <body>
-<div class="top">⚡ TITAN 1.0 CHART SCANNER</div>
-<select id="pair"><option>EUR/USD OTC</option><option>USD/JPY OTC</option><option>GBP/USD OTC</option></select>
-<select id="time"><option>15 s</option><option>30 s</option><option>1 min</option></select>
-<div id="cam"><video id="v" autoplay playsinline muted></video><div id="frame"><div id="laser"></div></div></div>
-<p style="text-align:center">Point the camera at the candle chart</p>
-<button onclick="scan()">📸 Take Photo / Scan Chart</button>
-<div id="res">
-<div class="circle" id="ico">📊</div>
-<div id="big">READY</div>
-<div id="det">Trend: - | Confidence: -</div>
-<div id="msg" style="color:#ccff00;margin-top:8px">کمره چارټ ته ونیسه</div>
+<div class="top"><div><b>ZAHID AI 🤖</b><br><small>PRO TRADING BOT</small></div><div class="bal">Balance<br><span id="balance">$10,000.00</span><br><small>Profit: <span id="profit" style="color:#00ff88">$0</span></small></div></div>
+<div class="tabs">
+<button class="active" onclick="setPair('BTC/USD',65000,this)">BTC/USD</button>
+<button onclick="setPair('ETH/USD',3500,this)">ETH/USD</button>
+<button onclick="setPair('EUR/USD',1.08,this)">EUR/USD</button>
+<button onclick="setPair('GBP/USD',1.27,this)">GBP/USD</button>
+<button onclick="setPair('GOLD',2650,this)">GOLD</button>
 </div>
-<canvas id="c" style="display:none"></canvas>
-<script>
-let v=document.getElementById('v');
-navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(s=>v.srcObject=s);
-function scan(){
- let cv=document.getElementById('c'),ctx=cv.getContext('2d');
- cv.width=300;cv.height=200;
- let vw=v.videoWidth,vh=v.videoHeight;
- ctx.drawImage(v,vw*0.1,20,vw*0.8,vh*0.7,0,0,300,200);
- let d=ctx.getImageData(0,0,300,200).data;
- let g=0,r=0;
- for(let i=0;i<d.length;i+=4){
-  if(d[i+1]>120 && d[i+1]>d[i]+30) g++;
-  if(d[i]>120 && d[i]>d[i+1]+30) r++;
- }
- let tot=g+r;
- let big=document.getElementById('big'),ico=document.getElementById('ico'),det=document.getElementById('det'),msg=document.getElementById('msg');
- if(tot<200){big.innerHTML="❌ NO CHART";big.style.color="yellow";ico.innerHTML="❌";msg.innerHTML="دا چارټ نه دی - بالښت دی!";det.innerHTML="چارټ ونه موندل شو";return;}
- let gp=Math.round(g/tot*100);
- let conf=Math.abs(gp-50)*2+50;
- if(g>r*1.2){big.innerHTML="HIGHER ⬆️";big.style.color="#00ff00";ico.innerHTML="⬆️";det.innerHTML="Trend: Uptrend | Confidence: "+conf+"% | Green: "+gp+"%";msg.innerHTML="Open HIGHER for "+document.getElementById('time').value;}
- else if(r>g*1.2){big.innerHTML="LOWER ⬇️";big.style.color="red";ico.innerHTML="⬇️";det.innerHTML="Trend: Downtrend | Confidence: "+conf+"% | Red: "+(100-gp)+"%";msg.innerHTML="Open LOWER for "+document.getElementById('time').value;}
- else{big.innerHTML="WAIT ⏸️";big.style.color="yellow";ico.innerHTML="⏸️";det.innerHTML="Trend: Sideways | Confidence: "+conf+"%";msg.innerHTML="انتظار وکړه - مارکیټ روښانه نه دی";}
-}
-</script></body></html>
+<div class="card">
+<div style="display:flex;justify-content:space-between"><span class="pair" id="pairName">BTC/USD</span><span class="badge">● LIVE AI</span></div>
+<div class="price" id="price
