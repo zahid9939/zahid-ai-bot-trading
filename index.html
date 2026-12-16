@@ -1,16 +1,55 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ZAHID TITAN 2.0</title>
-<style>body{background:#000;color:#fff;font-family:Arial;margin:0;text-align:center}video{width:100%;max-width:400px;border-radius:15px}.box{position:relative;max-width:400px;margin:auto}.frame{position:absolute;top:15%;left:10%;right:10%;bottom:25%;border:3px solid #00ff88;border-radius:12px}.btn{background:#00ff88;color:#000;border:none;padding:16px;width:90%;border-radius:12px;font-size:18px;font-weight:bold;margin:10px}.card{background:#111;margin:15px;padding:20px;border-radius:20px}.call{color:#00ff88;font-size:45px;font-weight:bold}.put{color:#ff3b3b;font-size:45px;font-weight:bold}select{width:90%;padding:12px;border-radius:10px;background:#222;color:#fff}</style>
-</head><body>
-<h2>ZAHID <span style="color:#00ff88">TITAN 2.0</span></h2>
-<select id="pair"><option>EUR/USD OTC</option><option>GBP/USD OTC</option><option>AUD/CAD OTC</option><option>USD/JPY OTC</option></select>
-<div class="box"><video id="cam" autoplay playsinline></video><div class="frame"></div></div>
-<p>کمره چارټ ته ونیسه</p>
-<div class="card" id="result"><p>READY TO SCAN</p></div>
-<button class="btn" onclick="openCam()">📷 CAMERA خلاص کړه</button>
-<button class="btn" onclick="scanNow()">🔍 SCAN NOW</button>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Titan Scan</title>
+<style>
+body{margin:0;background:#000;color:#fff;font-family:sans-serif}
+.top{background:#ccff00;color:#000;padding:10px;text-align:center;font-weight:bold;font-size:20px}
+select,button{width:90%;margin:8px 5%;padding:12px;border-radius:10px;font-size:16px}
+button{background:#ccff00;font-weight:bold;border:none}
+#cam{position:relative;width:100%;height:320px;overflow:hidden}
+video{width:100%;height:100%;object-fit:cover}
+#frame{position:absolute;left:10%;top:20px;right:10%;bottom:20px;border:3px solid #ccff00}
+#laser{position:absolute;left:0;width:100%;height:3px;background:red;box-shadow:0 0 12px red;animation:sc 2s infinite}
+@keyframes sc{0%{top:0}50%{top:100%}100%{top:0}}
+#res{padding:15px;text-align:center;background:#111;border-radius:15px;margin:10px}
+#big{font-size:42px;font-weight:900}
+.circle{width:110px;height:110px;border-radius:50%;border:5px solid #ccff00;margin:10px auto;display:flex;align-items:center;justify-content:center;font-size:45px}
+</style></head>
+<body>
+<div class="top">⚡ TITAN 1.0 CHART SCANNER</div>
+<select id="pair"><option>EUR/USD OTC</option><option>USD/JPY OTC</option><option>GBP/USD OTC</option></select>
+<select id="time"><option>15 s</option><option>30 s</option><option>1 min</option></select>
+<div id="cam"><video id="v" autoplay playsinline muted></video><div id="frame"><div id="laser"></div></div></div>
+<p style="text-align:center">Point the camera at the candle chart</p>
+<button onclick="scan()">📸 Take Photo / Scan Chart</button>
+<div id="res">
+<div class="circle" id="ico">📊</div>
+<div id="big">READY</div>
+<div id="det">Trend: - | Confidence: -</div>
+<div id="msg" style="color:#ccff00;margin-top:8px">کمره چارټ ته ونیسه</div>
+</div>
+<canvas id="c" style="display:none"></canvas>
 <script>
-let video=document.getElementById('cam');
-async function openCam(){try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});video.srcObject=s;}catch(e){alert('کمره اجازه ورکړه');}}
-function scanNow(){let b=document.getElementById('result');b.innerHTML='<p>⏳ SCANNING...</p>';setTimeout(()=>{let c=Math.random()>0.5;let p=document.getElementById('pair').value;let n=new Date();n.setMinutes(n.getMinutes()+1);let t=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0');if(c){b.innerHTML='<p>'+p+'</p><div class=call>CALL ⬆️</div><p>Entry: '+t+'</p>'}else{b.innerHTML='<p>'+p+'</p><div class=put>PUT ⬇️</div><p>Entry: '+t+'</p>'}},2500);}
+let v=document.getElementById('v');
+navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(s=>v.srcObject=s);
+function scan(){
+ let cv=document.getElementById('c'),ctx=cv.getContext('2d');
+ cv.width=300;cv.height=200;
+ let vw=v.videoWidth,vh=v.videoHeight;
+ ctx.drawImage(v,vw*0.1,20,vw*0.8,vh*0.7,0,0,300,200);
+ let d=ctx.getImageData(0,0,300,200).data;
+ let g=0,r=0;
+ for(let i=0;i<d.length;i+=4){
+  if(d[i+1]>120 && d[i+1]>d[i]+30) g++;
+  if(d[i]>120 && d[i]>d[i+1]+30) r++;
+ }
+ let tot=g+r;
+ let big=document.getElementById('big'),ico=document.getElementById('ico'),det=document.getElementById('det'),msg=document.getElementById('msg');
+ if(tot<200){big.innerHTML="❌ NO CHART";big.style.color="yellow";ico.innerHTML="❌";msg.innerHTML="دا چارټ نه دی - بالښت دی!";det.innerHTML="چارټ ونه موندل شو";return;}
+ let gp=Math.round(g/tot*100);
+ let conf=Math.abs(gp-50)*2+50;
+ if(g>r*1.2){big.innerHTML="HIGHER ⬆️";big.style.color="#00ff00";ico.innerHTML="⬆️";det.innerHTML="Trend: Uptrend | Confidence: "+conf+"% | Green: "+gp+"%";msg.innerHTML="Open HIGHER for "+document.getElementById('time').value;}
+ else if(r>g*1.2){big.innerHTML="LOWER ⬇️";big.style.color="red";ico.innerHTML="⬇️";det.innerHTML="Trend: Downtrend | Confidence: "+conf+"% | Red: "+(100-gp)+"%";msg.innerHTML="Open LOWER for "+document.getElementById('time').value;}
+ else{big.innerHTML="WAIT ⏸️";big.style.color="yellow";ico.innerHTML="⏸️";det.innerHTML="Trend: Sideways | Confidence: "+conf+"%";msg.innerHTML="انتظار وکړه - مارکیټ روښانه نه دی";}
+}
 </script></body></html>
