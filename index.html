@@ -1,1 +1,63 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZAHID AI</title><style>body{background:#0a0a0a;color:#fff;font-family:sans-serif;padding:12px}button{background:#00ff88;border:0;padding:12px 20px;border-radius:8px;font-weight:700;width:100%;font-size:16px}.row{display:flex;justify-content:space-between;padding:12px;background:#1e293b;margin:6px 0;border-radius:8px}.green{color:#00ff88}.red{color:#ff4444}</style></head><body><h2>ZAHID AI - REAL MARKET</h2><button onclick="scan()">SCAN REAL MARKET</button><div id="out" style="margin-top:12px">د SCAN تڼۍ ووهه...</div><script>async function scan(){document.getElementById('out').innerHTML='درلود کیږي...';try{let r=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,solana,binancecoin,ripple&order=market_cap_desc&per_page=5&page=1&sparkline=false&price_change_percentage=24h');let d=await r.json();let h='';d.forEach(c=>{let ch=c.price_change_percentage_24h;let col=ch>=0?'green':'red';h+=`<div class="row"><b>${c.symbol.toUpperCase()}/USD</b><span>$${c.current_price}</span><span class="${col}">${ch.toFixed(2)}%</span></div>`});document.getElementById('out').innerHTML=h;}catch(e){document.getElementById('out').innerHTML='انټرنیټ خراب دی - بیا هڅه وکړه'}}scan();</script></body></html>
+<!DOCTYPE html>
+<html lang="ps">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EUR/USD - 5 Sec Real</title>
+<style>
+body{background:#000;color:white;font-family:sans-serif;text-align:center;padding:0;margin:0}
+.toggle{display:flex;justify-content:center;gap:10px;margin:8px}
+.toggle button{padding:10px 20px;border-radius:20px;border:1px solid #333;background:#222;color:white}
+.toggle button.active{background:#ccff00;color:black;font-weight:bold}
+.box{background:#111;margin:10px;border-radius:14px;padding:12px;text-align:left}
+.buy{font-size:42px;font-weight:900;text-align:center;margin:8px 0}
+button.scan{background:#ccff00;color:black;border:none;padding:14px;border-radius:12px;width:92%;font-size:17px;font-weight:bold}
+</style>
+</head>
+<body>
+<div style="padding:10px;color:#aaa;font-size:13px">EUR/USD - 5 SEC - REAL MARKET</div>
+<div class="toggle">
+<button id="demoBtn" class="active" onclick="setMode('DEMO')">💻 DEMO</button>
+<button id="realBtn" onclick="setMode('REAL')">💵 REAL</button>
+</div>
+<div id="modeText" style="color:#aaa;font-size:13px">اوس: DEMO | سیګنال له ریښتیني بازار څخه دی</div>
+<div style="margin:10px;border-radius:12px;overflow:hidden">
+<div id="tv" style="height:320px"></div>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+new TradingView.widget({"width":"100%","height":320,"symbol":"OANDA:EURUSD","interval":"1","timezone":"Europe/Rome","theme":"dark","style":"1","locale":"en","toolbar_bg":"#111","enable_publishing":false,"container_id":"tv"});
+</script>
+</div>
+<div class="box">
+<div style="font-size:20px;font-weight:bold">EUR/USD <span style="float:right;font-size:12px;color:#22ff88">● 5 SEC LIVE</span></div>
+<div style="text-align:center;color:#22ff88" id="scanText">🔍 Scanning...</div>
+<div class="buy" id="signal">---</div>
+<div style="text-align:center;font-size:18px" id="price">Price: ---</div>
+<div style="text-align:center;color:#aaa;font-size:13px" id="detail">---</div>
+<div style="text-align:center;color:#facc15;font-size:32px;font-weight:bold" id="timer">00:05</div>
+<div style="text-align:center;color:#888;font-size:12px">Next Scan 5 Sec | Italy: <span id="italy">--:--</span> | Mode: <span id="modeLabel">DEMO</span></div>
+</div>
+<button class="scan" onclick="scanChart()">🔄 SCAN NOW</button>
+<script>
+let mode='DEMO', sec=5;
+function setMode(m){mode=m;document.getElementById('demoBtn').className=m=='DEMO'?'active':'';document.getElementById('realBtn').className=m=='REAL'?'active':'';document.getElementById('modeLabel').innerText=m;document.getElementById('modeText').innerText=m=='DEMO'?'اوس: DEMO | سیګنال له ریښتیني بازار څخه دی':'اوس: REAL - ریښتیني پیسې!';}
+setInterval(()=>{document.getElementById('italy').innerText=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());sec--;if(sec<0){sec=5;scanChart();}document.getElementById('timer').innerText="00:0"+sec;},1000);
+function calcRSI(c){let g=0,l=0;for(let i=1;i<c.length;i++){let d=c[i]-c[i-1];if(d>0)g+=d;else l+=-d;}let ag=g/(c.length-1),al=l/(c.length-1);if(al==0)return 100;let rs=ag/al;return 100-(100/(1+rs));}
+async function scanChart(){
+document.getElementById('scanText').innerText="🔍 Scanning Chart...";
+try{
+const r=await fetch('https://api.kraken.com/0/public/OHLC?pair=EURUSD&interval=1');
+const j=await r.json();const key=Object.keys(j.result)[0];const d=j.result[key].slice(-15);
+const closes=d.map(x=>parseFloat(x[4]));const last=closes[closes.length-1];const rsi=calcRSI(closes);
+let greens=0,reds=0;for(let i=12;i<15;i++){let o=parseFloat(d[i][1]),c=parseFloat(d[i][4]);if(c>o)greens++;else reds++;}
+let sig="",col="";if(rsi<30&&greens>=2){sig="↗ BUY ✅";col="#22ff88";}else if(rsi>70&&reds>=2){sig="↘ SELL ❌";col="#ff4444";}else if(greens==3){sig="↗ BUY ✅";col="#22ff88";}else if(reds==3){sig="↘ SELL ❌";col="#ff4444";}else if(rsi<45){sig="↗ BUY ✅";col="#22ff88";}else if(rsi>55){sig="↘ SELL ❌";col="#ff4444";}else{sig="⏳ WAIT";col="#facc15";}
+document.getElementById('signal').innerText=sig;document.getElementById('signal').style.color=col;
+document.getElementById('price').innerText="Real Price: "+last.toFixed(4)+" | "+mode;
+document.getElementById('detail').innerText=`RSI: ${rsi.toFixed(1)} | 🟢 ${greens} | 🔴 ${reds} | 5 Sec Scan`;
+document.getElementById('scanText').innerText="✅ Scanned - Real Market!";sec=5;
+}catch(e){document.getElementById('scanText').innerText="❌ بیا هڅه کوو...";}
+}
+scanChart();
+</script>
+</body>
+</html>
